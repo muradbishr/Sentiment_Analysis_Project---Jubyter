@@ -1,0 +1,13 @@
+{
+  "n_rows": 50000,
+  "n_missing_text": 0,
+  "n_missing_label": 0,
+  "class_counts": {
+    "1": 25000,
+    "0": 25000
+  },
+  "text_len_mean": 220.5513,
+  "text_len_median": 167.0,
+  "text_len_min": 6,
+  "text_len_max": 2191
+}

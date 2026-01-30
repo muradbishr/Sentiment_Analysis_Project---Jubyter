@@ -1,0 +1,8 @@
+flask>=2.0
+joblib
+scikit-learn
+numpy
+pandas
+matplotlib
+seaborn
+gunicorn

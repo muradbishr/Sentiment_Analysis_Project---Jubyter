@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sentiment Predictor</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent1:#7c5cff;
+      --accent2:#00d4ff;
+      --positive:#2ecc71;
+      --negative:#ff6b6b;
+      --glass: rgba(255,255,255,0.04);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(160deg,var(--bg) 0%, #07101a 100%);color:#e6eef6}
+
+    .container{max-width:980px;margin:36px auto;padding:28px}
+    header{display:flex;align-items:center;gap:18px}
+    .logo{width:62px;height:62px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(12,15,25,0.6)}
+    .logo svg{width:34px;height:34px;filter:drop-shadow(0 2px 12px rgba(0,0,0,0.35))}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+    .card{
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(12px);
+      border-radius:16px;
+      padding:24px;
+      margin-top:24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    textarea#text-input{width:100%;min-height:160px;padding:16px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,0.03);color:inherit;font-size:15px;resize:vertical}
+
+    .controls{display:flex;gap:12px;margin-top:12px;align-items:center}
+    button.btn{
+      background: linear-gradient(135deg,var(--accent1),var(--accent2));
+      border:none;padding:12px 20px;border-radius:12px;color:white;font-weight:600;cursor:pointer;
+      transition: all 0.3s ease;
+    }
+    button.btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(124,92,255,0.3);}
+    button.btn:active{transform:translateY(1px)}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);font-weight:600}
+
+    .examples{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);cursor:pointer;color:var(--muted);font-size:13px}
+
+    .result{margin-top:18px;display:flex;gap:18px;align-items:center}
+    .result-card{
+      flex:1;
+      padding:16px;
+      border-radius:12px;
+      background: rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    .sentiment{display:flex;align-items:center;gap:12px}
+    .pill{font-weight:700;padding:10px 16px;border-radius:999px;transition: all 0.3s ease;box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+    .positive{background:linear-gradient(135deg,#2ecc71aa,#2ecc7711);color:var(--positive);}
+    .negative{background:linear-gradient(135deg,#ff6b6baa,#ff6b6b11);color:var(--negative);}
+
+    .prob-bar{height:12px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;margin-top:10px}
+    .prob-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent1),var(--accent2));border-radius:999px;transition: width 0.8s cubic-bezier(0.25,1,0.5,1)}
+
+    .meta{color:var(--muted);font-size:13px}
+
+    .history{margin-top:18px;display:grid;grid-template-columns:1fr 120px;gap:10px}
+    .history-item{padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+    .small{font-size:12px;color:var(--muted)}
+
+    footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+
+    @media (max-width:720px){.container{padding:16px}.history{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="9" fill="white" opacity="0.12"/>
+        <path d="M8 10c.8 1 2.2 1 3 0" stroke="#fff" stroke-linecap="round" stroke-width="1.4" opacity="0.9"/>
+        <path d="M15 10c-.8 1-2.2 1-3 0" stroke="#fff" stroke-linecap="round" stroke-width="1.4" opacity="0.9"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Sentiment Predictor</h1>
+      <p class="lead">Type text and get a fast sentiment prediction powered by your Flask model.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <textarea id="text-input" placeholder="Type or paste text here"></textarea>
+
+    <div class="controls">
+      <div style="flex:1">
+        <div class="examples">
+          <div class="chip" onclick="setExample('I absolutely loved the movie. The acting was superb!')">Positive example</div>
+          <div class="chip" onclick="setExample(' I dislike the movie bad story.')">Negative example</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="btn-predict" onclick="predictSentiment()">Predict</button>
+        <button class="btn secondary" onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+
+    <div id="result-wrap" style="display:none" class="result">
+      <div class="result-card">
+        <div class="sentiment">
+          <div id="sentiment-pill" class="pill positive">Positive</div>
+          <div>
+            <div id="prob-text" class="meta">Confidence: 0%</div>
+            <div class="prob-bar"><div id="prob-fill" class="prob-fill"></div></div>
+          </div>
+        </div>
+        <div id="explain" class="small" style="margin-top:10px;color:var(--muted)"></div>
+      </div>
+
+      <div style="width:220px">
+        <div style="font-weight:700">History</div>
+        <div id="history" style="margin-top:10px"></div>
+        <div style="margin-top:10px">
+          <button class="btn secondary" onclick="copyResult()">Copy result</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    ML project — sends requests to <code>/predict</code>. For production.
+  </footer>
+</div>
+
+<script>
+async function predictSentiment(){
+  const text=document.getElementById('text-input').value.trim();
+  if(!text){alert('Please enter some text.');return;}
+  toggleLoading(true);
+  try{
+    const res=await fetch('/predict',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:text})
+    });
+    const data=await res.json();
+    if(data.error){showError(data.error); toggleLoading(false); return;}
+    const r=data.results[0];
+    const sentiment=r.prediction===1?'Positive':'Negative';
+    const prob=Math.round((r.probability||0)*100);
+    showResult(sentiment,prob,text);
+  }catch(err){showError(err.message||String(err));}
+  toggleLoading(false);
+}
+
+function showResult(sentiment,prob,text){
+  const wrap=document.getElementById('result-wrap');
+  const pill=document.getElementById('sentiment-pill');
+  const probText=document.getElementById('prob-text');
+  const probFill=document.getElementById('prob-fill');
+  const explain=document.getElementById('explain');
+
+  wrap.style.display='flex';
+  probText.textContent=`Confidence: ${prob}%`;
+  probFill.style.width=prob+'%';
+
+  if(sentiment==='Positive'){pill.className='pill positive'; pill.textContent='Positive'; explain.textContent='Model leans positive.';}
+  else{pill.className='pill negative'; pill.textContent='Negative'; explain.textContent='Model leans negative.';}
+
+  addHistory({text,sentiment,prob});
+}
+
+function showError(msg){
+  const wrap=document.getElementById('result-wrap');
+  wrap.style.display='flex';
+  const explain=document.getElementById('explain');
+  explain.textContent='Error: '+msg;
+}
+
+function addHistory(item){
+  const hist=document.getElementById('history');
+  const node=document.createElement('div');
+  node.className='history-item small';
+  node.innerHTML=`<div style="font-weight:600;margin-bottom:6px;">${item.sentiment} (${item.prob}%)</div><div style="color:var(--muted);">${escapeHtml(item.text).slice(0,80)}${item.text.length>80?'...':''}</div>`;
+  hist.prepend(node);
+  while(hist.children.length>6) hist.removeChild(hist.lastChild);
+}
+
+function setExample(s){document.getElementById('text-input').value=s;}
+function clearAll(){document.getElementById('text-input').value=''; document.getElementById('result-wrap').style.display='none';}
+function toggleLoading(isLoading){ const btn=document.getElementById('btn-predict'); btn.disabled=isLoading; btn.textContent=isLoading?'Predicting...':'Predict'; }
+function copyResult(){const hist=document.getElementById('history'); if(!hist.children.length) return alert('No result to copy'); const txt=hist.children[0].innerText; navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>alert('Copied!'));}
+function escapeHtml(unsafe){ return unsafe.replace(/[&<>\"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]; }); }
+</script>
+</body>
+</html>
